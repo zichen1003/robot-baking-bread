@@ -176,12 +176,14 @@ def loaf_outline_pts():
     # A round sourdough gone wrong: one side ballooned into a giant dome,
     # the other sagging down into a sad droopy tip, whole loaf tilting.
     pts = []
-    pts += bez((228, 382), (192, 348), (210, 252), (282, 222))       # droopy tip
-    pts += bez((282, 222), (356, 192), (432, 230), (512, 178))       # sagging saddle
-    pts += bez((512, 178), (596, 104), (742, 82), (828, 168))        # giant dome
-    pts += bez((828, 168), (892, 232), (878, 344), (768, 392))       # bulging right
+    # Left end gave up: a narrow, deflated tip drooping down past the hand.
+    pts += bez((216, 396), (178, 382), (186, 306), (244, 272))       # droopy tip
+    pts += bez((244, 272), (300, 240), (356, 268), (430, 238))       # pinched waist
+    pts += bez((430, 238), (492, 214), (520, 150), (600, 112))       # sudden swell
+    pts += bez((600, 112), (700, 66), (824, 96), (864, 190))         # giant dome
+    pts += bez((864, 190), (898, 272), (866, 362), (768, 392))       # bulging right
     pts += bez((768, 392), (600, 424), (420, 418), (322, 396))       # underside
-    pts += bez((322, 396), (268, 398), (240, 392), (228, 382))
+    pts += bez((322, 396), (268, 406), (234, 404), (216, 396))
     return pts
 
 
@@ -190,18 +192,24 @@ def loaf():
     pts = loaf_outline_pts()
     polygon(pts, CRUST)
     # golden gradient feel: light dome, toasted belly (kept inside by eye)
-    ellipse(676, 206, 150, 88, CRUST_L)
-    ellipse(420, 262, 110, 56, (236, 164, 82))
-    band = bez((330, 384), (500, 412), (690, 404), (820, 326), 40)
+    ellipse(692, 188, 152, 84, CRUST_L)
+    ellipse(368, 300, 82, 42, (236, 164, 82))
+    band = bez((300, 388), (500, 412), (690, 404), (832, 322), 40)
     thick_line(band, 19, CRUST_D)
-    # a pale torn patch where the droopy side split open
-    flap = bez((272, 322), (306, 292), (352, 290), (370, 312)) + \
-        bez((370, 312), (334, 338), (296, 340), (272, 322))
+    # a pale torn patch where the droopy side split open, with a crumb
+    # tongue lolling out of the split like the loaf is exhausted too
+    flap = bez((238, 336), (268, 306), (318, 304), (338, 326)) + \
+        bez((338, 326), (306, 354), (262, 356), (238, 336))
     polygon(flap, CRUMB)
     outline(flap, 4, CRUST_D)
-    # scoring slashes: curved leaf cuts, pale crumb, leaning with the loaf
-    for (x, y, dx, dy) in [(452, 262, 92, -34), (590, 224, 104, -38),
-                           (712, 216, 92, -28)]:
+    tongue = bez((272, 348), (292, 382), (322, 388), (330, 360), 18) + \
+        bez((330, 360), (310, 344), (288, 340), (272, 348), 18)
+    polygon(tongue, CRUMB)
+    outline(tongue, 4, CRUST_D)
+    # scoring slashes: curved leaf cuts, pale crumb, leaning with the loaf;
+    # the leftmost one slid downhill toward the droopy end
+    for (x, y, dx, dy) in [(398, 300, 78, -22), (566, 216, 104, -40),
+                           (706, 196, 96, -30)]:
         leaf = bez((x, y), (x + dx * 0.4, y + dy - 20),
                    (x + dx * 0.75, y + dy - 14), (x + dx, y + dy), 20) + \
             bez((x + dx, y + dy), (x + dx * 0.6, y + dy + 16),
@@ -221,12 +229,18 @@ def loaf():
         if ((x - 620) / 220) ** 2 + ((y - 180) / 70) ** 2 < 0.9:
             circle(x, y, rng.uniform(3, 6), FLOUR)
     outline(pts, 7, INK)
-    # steam curls rising off the loaf
-    for (x, y, h) in [(648, 104, 58), (758, 108, 52), (848, 150, 46)]:
-        curl = bez((x, y), (x - 26, y - h * 0.4), (x + 26, y - h * 0.65),
-                   (x - 4, y - h), 30)
-        thick_line(curl, 10, (244, 196, 150))
+    # steam curls escaping sideways off both ends, clear of the bunting:
+    # a big proud curl off the dome, a small tired one off the droopy tip
+    for (x, y, h, lean) in [(884, 236, 86, 34), (176, 318, 56, -30)]:
+        curl = bez((x, y), (x + lean, y - h * 0.38), (x - lean * 0.7, y - h * 0.66),
+                   (x + lean * 0.5, y - h), 30)
+        thick_line(curl, 11, (244, 196, 150))
         thick_line(curl, 7, STEAM)
+    # short strain ticks at the loaf's ends: it is teetering on tiny hands
+    for (x, y, flip) in [(158, 402, -1), (888, 398, 1)]:
+        for dy in (-34, 0, 34):
+            thick_line([(x, y + dy), (x + flip * 30, y + dy * 1.35)],
+                       6, ORANGE_D)
 
 
 def arm(shoulder, elbow, hand):
@@ -275,11 +289,14 @@ def robot():
     thick_line([(448, 630), (514, 596), (580, 630)], 9, APRON)   # bib straps
     rrect(472, 716, 556, 772, 14, APRON_SH)          # pocket
     rrect(478, 722, 550, 766, 11, APRON)
-    # wheat emblem on the pocket
-    thick_line([(514, 760), (514, 728)], 4, YELLOW)
+    # wheat emblem on the pocket: angled grains on a stalk
+    thick_line([(514, 762), (514, 726)], 4, ORANGE_D)
     for dy in (0, 11, 22):
-        ellipse(503, 752 - dy, 9, 6, YELLOW)
-        ellipse(525, 752 - dy, 9, 6, YELLOW)
+        for flip in (-1, 1):
+            gx, gy = 514 + flip * 11, 754 - dy
+            polygon([(514, gy + 6), (gx, gy - 8), (gx + flip * 5, gy + 4),
+                     (514, gy + 10)], YELLOW)
+    polygon([(514, 716), (520, 730), (514, 738), (508, 730)], YELLOW)
     # floury handprint on the apron (tan shadow so it shows on white)
     circle(468, 696, 16, (226, 204, 168))
     for dx in (-17, -6, 5, 16):
@@ -306,10 +323,18 @@ def robot():
     # rivets so the head reads as a robot, not a plush
     for x in (382, 646):
         circle(x, 452, 7, TEAL_D); circle(x - 2, 450, 3, TEAL_L)
-    # antenna bent flat by the loaf, ball tip poking out beside the right arm
-    thick_line([(668, 448), (722, 472)], 8, INK)
-    circle(734, 474, 17, INK); circle(734, 474, 13, YELLOW)
-    circle(729, 469, 5, (255, 240, 190))
+    # antenna squashed flat by the loaf: only its lit ball tip peeks out
+    # above the right ear knob, on a stub of bent stem
+    thick_line([(694, 492), (694, 472)], 8, INK)
+    thick_line([(694, 492), (694, 472)], 5, TEAL_D)
+    circle(694, 460, 17, INK); circle(694, 460, 13, YELLOW)
+    circle(689, 455, 5, (255, 240, 190))
+    # panel seams + screws so the head reads as tin, not plush
+    thick_line(bez((372, 596), (470, 618), (562, 618), (654, 596), 24),
+               4, (222, 214, 198))
+    for (x, y) in [(374, 574), (652, 574)]:
+        circle(x, y, 8, TEAL_D)
+        thick_line([(x - 5, y), (x + 5, y)], 3, TEAL_L)
 
     # face: eyes rolled up at the loaf, proud open smile
     for cx in (446, 580):
@@ -326,15 +351,31 @@ def robot():
         bez((560, 556), (532, 576), (496, 576), (468, 556), 24)
     polygon(mouth, (122, 52, 48))
     ellipse(514, 586, 26, 13, (244, 130, 130))         # tongue
+    rrect(492, 562, 512, 580, 5, (255, 255, 255))      # one proud front tooth
     outline(mouth, 5, INK)
     circle(514, 540, 9, ORANGE)                       # button nose
+    # effort droplets flying off: this loaf weighs more than the robot
+    for (x, y, flip) in [(258, 462, -1), (232, 548, -1), (786, 566, 1)]:
+        drop = bez((x, y - 22), (x + flip * 15, y + 2), (x + flip * 12, y + 20),
+                   (x, y + 22), 16) + \
+            bez((x, y + 22), (x - flip * 12, y + 20), (x - flip * 15, y + 2),
+                (x, y - 22), 16)
+        polygon(drop, (110, 196, 232))
+        outline(drop, 4, INK)
+        circle(x - flip * 4, y + 8, 4, (255, 255, 255))
 
 
 def props():
-    # mixing bowl, left, with dough rising out of it
-    ellipse(152, 778, 62, 34, FLOUR)
-    circle(124, 752, 28, FLOUR); circle(170, 746, 32, FLOUR)
-    circle(148, 730, 22, FLOUR)
+    # mixing bowl, left, with the next dough already rising out of it —
+    # pale crumb-coloured, flour-dusted on top, one bubble about to pop
+    ellipse(152, 778, 62, 34, INK)
+    ellipse(152, 776, 58, 31, CRUMB)
+    circle(124, 752, 28, INK); circle(170, 746, 32, INK)
+    circle(148, 730, 22, INK)
+    circle(124, 752, 24, CRUMB); circle(170, 746, 28, CRUMB)
+    circle(148, 730, 18, CRUMB)
+    ellipse(150, 724, 30, 10, FLOUR)
+    circle(182, 728, 7, (255, 244, 214))   # a dough bubble, mid-pop
     bowl = bez((74, 792), (86, 852), (218, 852), (232, 792), 28) + [(74, 792)]
     polygon(bowl, RED); outline(bowl, 6, INK)
     ellipse(153, 792, 79, 17, INK); ellipse(153, 790, 72, 13, CRUMB)
@@ -357,6 +398,13 @@ def props():
     thick_line([(884, 858), (928, 852)], 8, COUNTER_D)
     thick_line([(700, 886), (656, 892)], 12, INK)
     thick_line([(700, 886), (656, 892)], 8, COUNTER_D)
+    # crumbs scattered across the countertop from the struggle
+    rng = random.Random(23)
+    for _ in range(30):
+        x = rng.uniform(90, 940); y = rng.uniform(832, 862)
+        if 380 < x < 650:
+            continue
+        ellipse(x, y, rng.uniform(3, 6), rng.uniform(2, 3.5), CRUST_L)
 
 
 def flour_dust():
